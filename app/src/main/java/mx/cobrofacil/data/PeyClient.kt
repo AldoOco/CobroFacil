@@ -27,4 +27,14 @@ object PeyClient {
             }
         }
     }
+
+    suspend fun estaPagado(apiKey: String, qrId: String): Boolean = withContext(Dispatchers.IO) {
+        val req = Request.Builder().url("https://api.pey.mx/transaction/codi/qr/$qrId")
+            .header("Authorization", "Bearer $apiKey").build()
+        http.newCall(req).execute().use { r ->
+            val txt = r.body?.string().orEmpty()
+            android.util.Log.d("PEY", "TX ${r.code}: $txt")
+            r.isSuccessful && txt.contains("\"id\"")
+        }
+    }
 }
